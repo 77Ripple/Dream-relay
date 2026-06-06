@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>梦角传讯 · 离线站</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        :root { --bg: #0f172a; --card: #1e293b; --primary: #8b5cf6; --text: #f1f5f9; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: var(--bg); color: var(--text); height: 100vh; display: flex; }
+        .app { flex: 1; display: flex; flex-direction: column; max-width: 800px; margin: 0 auto; }
+        header { padding: 1rem; text-align: center; border-bottom: 1px solid #334155; background: var(--card); }
+        .chat-box { flex: 1; overflow-y: auto; padding: 1rem; display: flex; flex-direction: column; gap: 0.75rem; }
+        .message { max-width: 80%; padding: 0.75rem 1rem; border-radius: 1rem; line-height: 1.4; word-wrap: break-word; }
+        .message.me { background: var(--primary); align-self: flex-end; border-bottom-right-radius: 0.25rem; }
+        .message.them { background: #475569; align-self: flex-start; border-bottom-left-radius: 0.25rem; }
+        .time { font-size: 0.7rem; opacity: 0.7; margin-top: 0.25rem; }
+        .input-area { display: flex; padding: 1rem; gap: 0.5rem; background: var(--card); border-top: 1px solid #334155; }
+        #userInput { flex: 1; padding: 0.75rem; border: none; border-radius: 0.75rem; background: #334155; color: var(--text); resize: none; font-size: 1rem; }
+        #sendBtn { padding: 0.75rem 1.5rem; border: none; border-radius: 0.75rem; background: var(--primary); color: white; font-weight: bold; cursor: pointer; }
+        .typing { opacity: 0.6; font-style: italic; padding: 0.5rem 1rem; }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <header>
+            <h1>✨ 梦角传讯</h1>
+            <p>离线自用 · 静语于心</p>
+        </header>
+        <main class="chat-box" id="chatBox">
+            <!-- 聊天记录会显示在这里 -->
+        </main>
+        <div class="input-area">
+            <textarea id="userInput" placeholder="写下你想说的话…（Enter发送，Shift+Enter换行）" rows="1"></textarea>
+            <button id="sendBtn">发送</button>
+        </div>
+    </div>
+
+    <script>
+        // 🌸 这是“梦角”的回复库，你可以随意修改、添加！
+        const replyLibrary = [
+            "（梦角抬眼看向你，指尖抚过字卡边缘。）",
+            "嗯，我在听。",
+            "今天的话，似乎带着特别的温度。",
+            "字卡翻转，留下一个淡淡的星痕。",
+            "…这种问题，你也只敢在这里问吧。",
+            "（将一张空白卡轻轻推到你面前。）",
+            "传讯已读。回信…看心情。"
+        ];
+
+        const chatBox = document.getElementById('chatBox');
+        const userInput = document.getElementById('userInput');
+        const sendBtn = document.getElementById('sendBtn');
+
+        // 发送消息
+        function sendMessage() {
+            const text = userInput.value.trim();
+            if (!text) return;
+
+            addMessage(text, 'me');
+            userInput.value = '';
+            adjustInputHeight();
+
+            // 模拟“对方正在输入…”
+            setTimeout(() => {
+                const typingMsg = document.createElement('div');
+                typingMsg.className = 'message them typing';
+                typingMsg.textContent = '梦角 正在输入…';
+                chatBox.appendChild(typingMsg);
+                chatBox.scrollTop = chatBox.scrollHeight;
+
+                // 稍后回复
+                setTimeout(() => {
+                    typingMsg.remove();
+                    const randomReply = replyLibrary[Math.floor(Math.random() * replyLibrary.length)];
+                    addMessage(randomReply, 'them');
+                }, 600 + Math.random() * 1200);
+            }, 300);
+        }
+
+        // 添加消息到界面
+        function addMessage(text, sender) {
+            const msgDiv = document.createElement('div');
+            msgDiv.className = `message ${sender}`;
+
+            const time = new Date();
+            const timeString = `${time.getHours().toString().padStart(2,'0')}:${time.getMinutes().toString().padStart(2,'0')}`;
+
+            msgDiv.innerHTML = `<div>${escapeHtml(text)}</div><div class="time">${timeString}</div>`;
+            chatBox.appendChild(msgDiv);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        // 防止XSS的小工具
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // 调整输入框高度
+        function adjustInputHeight() {
+            userInput.style.height = 'auto';
+            userInput.style.height = (userInput.scrollHeight) + 'px';
+        }
+
+        // 事件监听
+        sendBtn.addEventListener('click', sendMessage);
+        userInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+        userInput.addEventListener('input', adjustInputHeight);
+
+        // 初始化
+        window.addEventListener('DOMContentLoaded', () => {
+            addMessage("（字卡微微发光，连接已建立。）", 'them');
+        });
+    </script>
+</body>
+</html>
